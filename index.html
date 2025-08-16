@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dear Kotone Open when letters</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Noto+Sans+JP:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#FFF7EE;
+      --accent:#FF8C42;
+      --text:#553B2E;
+      --gold:#D4AF37;
+      --card:#fff6f0;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: "Noto Sans JP", system-ui, -apple-system, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg,var(--bg), #fffaf3);
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+    .container{
+      width:100%;
+      max-width:720px;
+      background:#fffdf9;
+      border-radius:18px;
+      box-shadow:0 10px 30px rgba(85,59,46,0.12);
+      overflow:hidden;
+    }
+    header{padding:24px;background:linear-gradient(90deg, rgba(255,140,66,0.06), rgba(255,160,90,0.03));text-align:center;}
+    .main-title{
+      font-family:'Playfair Display', serif;
+      font-weight:700;
+      font-size:2rem;
+      margin:0;
+      color:var(--text);
+      line-height:1.25;
+    }
+    .subtitle{
+      font-family:'Noto Sans JP', sans-serif;
+      font-size:1rem;
+      font-weight:400;
+      margin-top:8px;
+      color:var(--text);
+    }
+    .menu, .content{padding:24px;}
+    .person-btn{display:block;width:100%;margin:8px 0;padding:14px 16px;font-size:1rem;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,248,240,0.95));border:2px solid var(--gold);color:var(--text);text-align:left;cursor:pointer;box-shadow:0 6px 14px rgba(85,59,46,0.06);transition:transform .15s ease, box-shadow .15s ease;}
+    .person-btn:hover{transform:translateY(-3px); box-shadow:0 14px 30px rgba(85,59,46,0.12)}
+    .video-wrap{position:relative;padding-top:56.25%;border-radius:10px;overflow:hidden;background:#000;}
+    .video-wrap iframe, .video-wrap .message{position:absolute;top:0;left:0;width:100%;height:100%;border:0;}
+    .back{margin-top:12px;display:inline-block;padding:8px 12px;background:var(--accent);color:#fff;border:none;border-radius:8px;cursor:pointer;}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="main-title">Dear Kotone<br>Open when letters</div>
+      <div class="subtitle" id="subtitle">離れていても、心はそばに — <span id="subline"></span></div>
+    </header>
+
+    <section class="menu" id="menu">
+      <!-- ボタンはJSで自動生成されます -->
+    </section>
+
+    <section class="content" id="content" style="display:none">
+      <h2 id="person-title"></h2>
+      <div class="video-wrap" id="viewer"></div>
+      <button class="back" id="backBtn">← メニューへ戻る</button>
+    </section>
+  </div>
+
+  <script>
+    const SETTINGS = {
+      subline: "到着して１ヶ月が経った時に。",
+      people: [
+    { name: "ななこ", url: "https://www.youtube.com/embed/ZBZ2nA8nq-w" },
+    { name: "かいと", url: "https://www.youtube.com/embed/8st5mKA7UF8" },
+    { name: "まみ", url: "https://www.youtube.com/embed/3GJrwVqNY2U" },
+    { name: "みはる", url: "https://www.youtube.com/embed/0kkwHwystY8" },
+    { name: "にこ", url: "https://www.youtube.com/embed/1hSN63jdnZ4" },
+    { name: "ゆう", url: "https://www.youtube.com/embed/HAdDjV0TIGg" },
+    { name: "ふみなり", url: "https://www.youtube.com/embed/6mQZk6oCnhA" },
+    { name: "たしろ", url: "https://www.youtube.com/embed/eyyhXhUoSc4" },
+      ]
+    };
+
+    // ====== 以下は触らなくてOK ======
+    const menu = document.getElementById('menu');
+    const content = document.getElementById('content');
+    const viewer = document.getElementById('viewer');
+    const personTitle = document.getElementById('person-title');
+    const backBtn = document.getElementById('backBtn');
+    const subline = document.getElementById('subline');
+
+    // タイトルの末尾テーマを反映
+    subline.textContent = SETTINGS.subline;
+
+    // 人名ボタンを自動生成
+    SETTINGS.people.forEach((p, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'person-btn';
+      btn.textContent = p.name;
+      btn.dataset.index = idx;
+      btn.addEventListener('click', () => showPerson(idx));
+      menu.appendChild(btn);
+    });
+
+    function showPerson(i){
+      const entry = SETTINGS.people[i];
+      if(!entry) return;
+      menu.style.display = 'none';
+      content.style.display = 'block';
+      personTitle.textContent = entry.name + ' さんからのメッセージ';
+
+      if(entry.url){
+        viewer.innerHTML = '<iframe src="'+entry.url+'" frameborder="0" allowfullscreen></iframe>';
+      } else if(entry.text){
+        const txt = entry.text.replace(/\n/g,'<br>');
+        viewer.innerHTML = '<div class="message" style="padding:18px;overflow-y:auto;background:#fff6f0;height:100%;font-size:1.05rem;line-height:1.6;color:var(--text);">'+txt+'</div>';
+      } else {
+        viewer.innerHTML = '<div class="message" style="padding:18px;background:#fff6f0;height:100%;display:flex;align-items:center;justify-content:center;">内容が未設定です。</div>';
+      }
+    }
+
+    function back(){
+      content.style.display = 'none';
+      menu.style.display = 'block';
+      viewer.innerHTML = '';
+    }
+
+    backBtn.addEventListener('click',back);
+  </script>
+</body>
+</html>
